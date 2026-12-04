@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, Bot, CalendarClock, CheckCircle2, Circle, FolderGit2, Map, Sparkles, Target, Trophy } from 'lucide-react';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { OPPORTUNITY_MAP } from '@/data/opportunities';
@@ -23,12 +24,13 @@ function activeDays(dates: string[]): number {
 
 export default function Dashboard() {
   const { state } = useApp();
+  const reduce = useReducedMotion();
   const profile = state.profile;
   const career = careerById(profile?.targetCareerId ?? null);
   const roadmap = state.roadmap;
   const streak = useMemo(() => activeDays(state.timeline.map((e) => e.createdAt)), [state.timeline]);
 
-  const readiness = profile && career ? careerReadiness(profile, roadmap, state.progress, career) : profile ? 0 : 0;
+  const readiness = profile && career ? careerReadiness(profile, roadmap, state.progress, career) : 0;
   const skills = useMemo(() => profile && career ? skillProgress(profile, roadmap, state.progress, career) : [], [profile, career, roadmap, state.progress]);
   const chartData = skills.map((s) => ({ skill: s.name.length > 12 ? `${s.name.slice(0, 11)}…` : s.name, level: s.level * 25 }));
   const activeStageIndex = roadmap?.stages.findIndex((s, i) => stageStatus(s, i, roadmap, state.progress) === 'active') ?? -1;
@@ -37,7 +39,8 @@ export default function Dashboard() {
   const next = nextBestAction(state, career);
   const nextRoute = next.kind === 'project' ? 'projects' : next.kind === 'opportunity' ? 'opportunities' : next.kind === 'learn' ? 'learn' : next.kind === 'milestone' ? 'roadmap' : /weekly plan|action plan/i.test(next.title) ? 'learn' : /career direction/i.test(next.title) ? 'discover' : 'roadmap';
   const plan = state.weeklyPlans[0];
-  const todayTask = plan?.days.find((d) => !d.done && d.minutes > 0);  const matches = profile && career ? matchOpportunities(profile, career, skills.filter((s) => s.level < 3)).slice(0, 2) : [];
+  const todayTask = plan?.days.find((d) => !d.done && d.minutes > 0);
+  const matches = profile && career ? matchOpportunities(profile, career, skills.filter((s) => s.level < 3)).slice(0, 2) : [];
   const recentProjects = state.projects.slice(0, 3);
   const done = completedChecklistCount(roadmap, state.progress);
   const total = totalChecklistCount(roadmap);
@@ -82,7 +85,14 @@ export default function Dashboard() {
 
         <Card>
           <div className="flex items-center justify-between"><div><p className="kicker mb-2">Career Readiness Map</p><h2 className="display text-lg text-white">Skills against your goal</h2></div>{career && <Badge>{career.title}</Badge>}</div>
-          {chartData.length ? <div className="h-56 w-full" role="img" aria-label="Radar chart of skill levels against target career requirements"><ResponsiveContainer width="100%" height="100%"><RadarChart data={chartData} outerRadius="70%"><PolarGrid stroke="rgba(148,163,220,.18)" /><PolarAngleAxis dataKey="skill" tick={{ fill: '#9aa5c0', fontSize: 9 }} /><Tooltip contentStyle={{ background: '#111830', border: '1px solid rgba(255,255,255,.1)', borderRadius: 12, fontSize: 12 }} formatter={(v) => [`${v}%`, 'Level']} /><Radar dataKey="level" stroke="#5B8CFF" fill="#5B8CFF" fillOpacity={0.24} animationDuration={700} /></RadarChart></ResponsiveContainer></div> : <p className="mt-6 text-xs text-slate-500">Choose a career to see your readiness map.</p>}
+          {chartData.length ? (
+            <figure className="mt-4">
+              <div className="h-52 w-full" role="img" aria-label="Radar chart of skill levels against target career requirements">
+                <ResponsiveContainer width="100%" height="100%"><RadarChart data={chartData} outerRadius="70%"><PolarGrid stroke="rgba(148,163,220,.18)" /><PolarAngleAxis dataKey="skill" tick={{ fill: '#9aa5c0', fontSize: 9 }} /><Tooltip contentStyle={{ background: '#111830', border: '1px solid rgba(255,255,255,.1)', borderRadius: 12, fontSize: 12 }} formatter={(v) => [`${v}%`, 'Level']} /><Radar dataKey="level" stroke="#5B8CFF" fill="#5B8CFF" fillOpacity={0.24} animationDuration={reduce ? 0 : 700} /></RadarChart></ResponsiveContainer>
+              </div>
+              <figcaption className="sr-only">Skill levels for {career?.title ?? 'your goal'}: {skills.map((skill) => `${skill.name} ${skill.level * 25} percent`).join(', ')}.</figcaption>
+            </figure>
+          ) : <p className="mt-6 text-xs text-slate-500">Choose a career to see your readiness map.</p>}
         </Card>
       </div>
 

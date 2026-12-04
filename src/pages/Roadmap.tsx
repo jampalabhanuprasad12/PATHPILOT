@@ -65,7 +65,7 @@ export default function Roadmap() {
                 <span className={`absolute -left-8 top-5 grid h-6 w-6 place-items-center rounded-full border text-[10px] font-bold sm:-left-12 ${status === 'done' ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-300' : status === 'active' ? 'border-electric-400/70 bg-electric-500/20 text-white' : 'border-white/15 bg-[#0b1124] text-slate-600'}`}>
                   {status === 'done' ? <Check size={13} /> : status === 'locked' ? <Lock size={11} /> : index + 1}
                 </span>
-                <Card className={`overflow-hidden transition ${status === 'locked' ? 'opacity-65' : ''} ${status === 'active' ? 'border-electric-400/30' : ''}`}>
+                <Card className={`overflow-hidden transition ${status === 'locked' ? 'border-white/[0.05] bg-white/[0.02]' : ''} ${status === 'active' ? 'border-electric-400/30' : ''}`}>
                   <button className="flex w-full items-start gap-4 text-left" onClick={() => setExpanded(isOpen ? null : stage.id)} aria-expanded={isOpen} aria-controls={`stage-${stage.id}`}>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2"><span className="display text-base text-white">{stage.title}</span>{status === 'active' && <Badge tone="blue">Current focus</Badge>}{status === 'done' && <Badge tone="green">Completed</Badge>}{status === 'locked' && <Badge>Locked</Badge>}</span>

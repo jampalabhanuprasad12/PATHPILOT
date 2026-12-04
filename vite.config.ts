@@ -53,5 +53,17 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     exclude: ['tests/e2e/**', 'node_modules/**'],
+    coverage: {
+      provider: 'istanbul',
+      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+      exclude: [
+        'src/main.tsx',
+        'src/types.ts',
+        'src/test/**',
+        'src/components/three/CareerScene.tsx',
+        '**/*.d.ts',
+      ],
+      reporter: ['text', 'html', 'lcov'],
+    },
   },
 });

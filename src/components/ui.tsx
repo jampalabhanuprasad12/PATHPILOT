@@ -23,7 +23,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primar
 export function Button({ variant = 'primary', loading, size = 'md', className, children, disabled, ...props }: ButtonProps) {
   const variantClass = { primary: 'btn-primary', secondary: 'btn-secondary', ghost: 'btn-ghost' }[variant];
   return (
-    <button className={clsx(variantClass, size === 'sm' && '!px-3 !py-1.5 !text-xs', className)} disabled={disabled || loading} {...props}>
+    <button className={clsx(variantClass, size === 'sm' && '!px-3 !py-1.5 !text-xs', className)} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
       {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />}
       {children}
     </button>
@@ -68,32 +68,38 @@ export function Modal({ open, onClose, title, children, description }: { open: b
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(
+      ref.current?.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
-      if (e.key === 'Tab' && ref.current) {
-        const focusable = ref.current.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        if (!focusable.length) return;
-        const first = focusable[0]!;
-        const last = focusable[focusable.length - 1]!;
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
+      if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
+      if (e.key !== 'Tab' || !ref.current) return;
+      const items = focusable();
+      if (!items.length) { e.preventDefault(); ref.current.focus(); return; }
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement;
+      if (!ref.current.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+      if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    ref.current?.querySelector<HTMLElement>('button, a[href], input')?.focus();
+    // Focus the dialog itself first so screen readers announce the title and description.
+    ref.current?.focus();
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; previous?.focus(); };
   }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className="glass-strong max-h-[88vh] w-full max-w-2xl overflow-y-auto p-6">
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1} className="glass-strong max-h-[88vh] w-full max-w-2xl overflow-y-auto p-6 outline-none">
         <div className="mb-5 flex items-start justify-between gap-4">
-          <div><h2 id={titleId} className="display text-xl text-white">{title}</h2>{description && <p className="mt-1 text-sm text-slate-400">{description}</p>}</div>
+          <div><h2 id={titleId} className="display text-xl text-white">{title}</h2>{description && <p id={descriptionId} className="mt-1 text-sm text-slate-400">{description}</p>}</div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close dialog"><X size={18} /></button>
         </div>
         {children}

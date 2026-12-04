@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useReducedMotion, motion } from 'framer-motion';
 import {
   ArrowRight, Bot, ChartNoAxesCombined, Compass, FolderKanban, GraduationCap,
@@ -12,6 +12,36 @@ import { Badge, Button, Card, Reveal } from '@/components/ui';
 import { CareerSceneStatic } from '@/components/three/CareerFallback';
 
 const CareerScene = lazy(() => import('@/components/three/CareerScene'));
+
+/**
+ * Keep the ~977 kB Three.js chunk off the critical path. The static illustration
+ * renders immediately; the WebGL scene is only requested once the browser is idle,
+ * and never when the visitor prefers reduced motion.
+ */
+function DeferredCareerScene() {
+  const reduce = useReducedMotion();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (reduce) return;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number;
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      idleId = idleWindow.requestIdleCallback(() => setReady(true), { timeout: 1500 });
+    } else {
+      idleId = window.setTimeout(() => setReady(true), 900);
+    }
+    return () => {
+      if (typeof idleWindow.cancelIdleCallback === 'function') idleWindow.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+    };
+  }, [reduce]);
+
+  return <Suspense fallback={<CareerSceneStatic />}>{reduce || !ready ? <CareerSceneStatic /> : <CareerScene />}</Suspense>;
+}
 
 const FEATURES = [
   { icon: Compass, title: 'Career discovery', body: 'Compare paths against your interests, skills and stage — with reasons, not verdicts.' },
@@ -91,9 +121,7 @@ export default function Landing() {
           <div className="relative">
             <div className="absolute inset-x-8 top-1/2 h-44 -translate-y-1/2 rounded-full bg-electric-500/10 blur-3xl" aria-hidden="true" />
             <div className="relative rounded-3xl border border-white/[0.07] bg-white/[0.02] p-2 shadow-glass">
-              <Suspense fallback={<CareerSceneStatic />}>
-                {reduce ? <CareerSceneStatic /> : <CareerScene />}
-              </Suspense>
+              <DeferredCareerScene />
               <div className="pointer-events-none absolute inset-x-6 bottom-5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 <span>Explore</span><span>Build</span><span>Apply</span><span>Grow</span>
               </div>

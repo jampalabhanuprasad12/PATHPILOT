@@ -75,7 +75,7 @@ export default function Opportunities() {
       </Card>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto_auto]">
-        <div className="relative"><Search size={15} className="absolute left-3 top-3 text-slate-500" /><label className="sr-only" htmlFor="opp-search">Search opportunities</label><input id="opp-search" className="field pl-9" placeholder="Search directories, categories, providers" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <div className="relative"><Search size={15} className="absolute left-3 top-3 text-slate-500" aria-hidden="true" /><label className="sr-only" htmlFor="opp-search">Search opportunities</label><input id="opp-search" className="field pl-9" placeholder="Search directories, categories, providers" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
         <div><label className="sr-only" htmlFor="opp-category">Category</label><select id="opp-category" className="field" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>{CATEGORIES.map((c) => <option key={c} value={c} className="capitalize">{c}</option>)}</select></div>
         <div><label className="sr-only" htmlFor="opp-mode">Location mode</label><select id="opp-mode" className="field" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>{MODES.map((m) => <option key={m} value={m}>{m}</option>)}</select></div>
         <Button variant={onlySaved ? 'primary' : 'secondary'} onClick={() => setOnlySaved(!onlySaved)} aria-pressed={onlySaved}><Bookmark size={15} fill={onlySaved ? 'currentColor' : 'none'} /> Saved</Button>
@@ -123,7 +123,10 @@ export default function Opportunities() {
           <div><h3 className="label">Cautions</h3><ul className="space-y-2">{details.cautions.map((r) => <li key={r} className="flex gap-2 text-xs text-amber-200/90"><Info size={14} className="mt-0.5 shrink-0" />{r}</li>)}</ul></div>
           <div><h3 className="label">Eligibility information</h3><ul className="text-slate-400">{details.opportunity.eligibility.map((e) => <li key={e}>• {e}</li>)}</ul></div>
           <div><h3 className="label">Application tracking</h3><div className="flex flex-wrap items-center gap-2"><label className="sr-only" htmlFor="application-status">Application status</label><select id="application-status" className="field max-w-48" value={state.applications.find((a) => a.opportunityId === details.opportunity.id)?.status ?? 'saved'} onChange={(e) => dispatch({ type: 'application/set', opportunityId: details.opportunity.id, patch: { status: e.target.value as Application['status'] } })}>{STATUSES.map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}</select><Button variant="secondary" onClick={() => setDetailsId(null)}>Done</Button></div></div>
-          {details.opportunity.source === 'live-directory' && <p className="flex items-center gap-2 text-xs text-emerald-300"><CalendarClock size={14} /> Verify current dates on the source page: <a className="font-semibold text-electric-400 hover:underline" href={safeExternalUrl(details.opportunity.url) ?? '#'} target="_blank" rel="noopener noreferrer">{details.opportunity.provider}</a></p>}
+          {details.opportunity.source === 'live-directory' && (() => {
+            const sourceHref = safeExternalUrl(details.opportunity.url);
+            return <p className="flex items-center gap-2 text-xs text-emerald-300"><CalendarClock size={14} /> Verify current dates on the source page: {sourceHref ? <a className="font-semibold text-electric-400 hover:underline" href={sourceHref} target="_blank" rel="noopener noreferrer">{details.opportunity.provider}</a> : <span>{details.opportunity.provider}</span>}</p>;
+          })()}
         </div>}
       </Modal>
     </div>

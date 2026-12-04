@@ -23,7 +23,8 @@ PathPilot is designed for students, so the default posture is “collect as litt
 
 ### Input validation
 
-- Server request bodies are parsed with Zod and size-limited per field.
+- Server request bodies are parsed with a strict Zod schema (unknown keys rejected), size-limited per field and capped at 16 KB by declared content length (`413`).
+- The serverless response sets `Cache-Control: no-store` and `Pragma: no-cache` so personalised answers are not cached by shared proxies.
 - Local persistence is parsed with a full Zod schema; invalid/corrupt state returns a clean initial state.
 - User-entered text is trimmed and length-capped at the UI and again where stored.
 - Control characters are stripped by `cleanText` before display/storage where applied.
@@ -56,7 +57,7 @@ For static hosts, a build-only Vite plugin injects the same policy as a meta tag
 
 ### Rate limiting and availability
 
-`api/mentor.ts` applies best-effort per-IP limiting (12 requests/minute) and a 15-second provider timeout. This is deliberately simple for a hackathon deployment. Production guidance:
+`api/mentor.ts` applies best-effort per-IP limiting (12 requests/minute), prunes expired entries to bound memory, rejects oversized bodies and imposes a 15-second provider timeout. This is deliberately simple for a hackathon deployment. Production guidance:
 
 - move the limiter to a durable store or edge middleware,
 - add bot/abuse protection if the endpoint is public,
@@ -90,7 +91,7 @@ Before production:
 - Demo data is intentionally labelled but is still content; users should not treat sample opportunities as live.
 - Third-party links can change after review; the UI tells users to verify at the source.
 - AI can still produce incorrect or biased guidance. The product frames it as suggestions and keeps the decision with the student.
-- `npm audit --omit=dev` is clean for shipped runtime dependencies. Some advisories remain in local dev/build tooling (Vite 5, Vitest 2 and the `@vercel/node` type package); they are not bundled into the client or the serverless response and should be upgraded as major-version support allows.
+- `npm audit` reports **0 known vulnerabilities** across production and dev dependencies. The unused `@vercel/node` type package was removed in favour of local structural types, eliminating its `tar`/`path-to-regexp` chain. Keep the lockfile committed and run `npm audit` in CI.
 
 ## Reporting a vulnerability
 

@@ -57,10 +57,38 @@ The Playwright config starts the Vite dev server on `127.0.0.1:4173` and runs Ch
 ### `tests/ui.test.tsx` — accessible primitives
 
 - Progress bars expose role, label and min/now/max.
-- Loading buttons are disabled.
+- Loading buttons are disabled and marked `aria-busy`; idle buttons are not.
 - Badges communicate status with text, not colour alone.
-- Dialogs open with `aria-modal`, close on Escape, trap focus and unmount.
+- Dialogs expose `aria-labelledby` + `aria-describedby`, close on Escape, trap focus (including focus that strays behind the dialog) and unmount.
 - Empty states provide a clear action.
+
+### `tests/state.test.tsx` — reducer behaviour
+
+- Every action type: profile, career selection, roadmap replacement, checklist/stage toggles, projects, applications, messages, timeline caps, weekly plans and reset.
+- Timeline events are only created for genuine progress (for example, reopening a stage adds nothing).
+- Defensive handling of a missing roadmap and unknown actions.
+
+### `tests/flows.test.tsx` — real page interactions
+
+- The agent answers with the labelled local engine, exposes suggestions and accepts one into state.
+- The journey dialog validates a short title, then adds the achievement and announces it.
+- Timeline filters update their pressed state and keep the honest-record guardrail visible.
+
+### `tests/errors.test.tsx` — resilience
+
+- A render exception is contained, no error detail leaks, and a reload action is offered.
+- Toasts are announced, auto-dismiss after four seconds and can be dismissed immediately.
+
+### `tests/api.test.ts` — serverless boundary
+
+- Method guard (`405` + `Allow`), strict body schema (`400`), oversized body (`413`), missing key (`503`).
+- Provider request is server-side, validated, uncached (`no-store`) and never called for invalid input.
+- Provider outage and malformed output map to generic `502`; twelve requests per minute are allowed before `429`.
+
+### `tests/pages.test.tsx` and `tests/router.test.ts`
+
+- Every workspace page renders a single descriptive H1 from real seeded state.
+- Hash routes normalise to canonical `#/…` destinations and ignore query strings.
 
 ### `tests/app.test.tsx` — real user workflows
 
@@ -80,7 +108,27 @@ The Playwright config starts the Vite dev server on `127.0.0.1:4173` and runs Ch
 - Reduced-motion context renders the SVG fallback and mounts no `<canvas>`.
 - Mobile “Open workspace → Open menu” navigation exposes the links and closes with Escape.
 
+### `tests/e2e/accessibility.spec.ts` — automated WCAG audit
+
+- Injects the locally installed `axe-core` build into the live app.
+- Runs the WCAG 2.0/2.1/2.2 A+AA rule set on the landing page and demo dashboard, on desktop and mobile Chromium.
+- Fails the build on any detected violation; current result is **0 violations**.
+
 > The unit suite is intentionally network-free. Live AI is not required for any test; the fallback path is what the demo uses.
+
+## Measured results (last run)
+
+| Gate | Result |
+| --- | --- |
+| Unit/component/API tests | **79 passed**, 11 files |
+| Playwright flows + axe | **16 passed** (desktop + mobile) |
+| Statement coverage | **76.2%** (branch 69.4%, lines 82.5%) |
+| TypeScript | strict project build passes |
+| ESLint + jsx-a11y | 0 errors, 0 warnings |
+| `npm audit` | **0 vulnerabilities** |
+| Secret scan | no key patterns found |
+
+Coverage is concentrated on domain logic, state transitions, security boundaries and user-visible flows. Presentational branches inside individual pages remain the main uncovered area; browser flows exercise those paths end-to-end.
 
 ## Manual accessibility checklist (WCAG 2.2 AA intent)
 

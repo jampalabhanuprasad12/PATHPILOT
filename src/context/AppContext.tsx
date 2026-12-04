@@ -3,7 +3,7 @@ import { careerById, uid, today } from '@/lib/engine';
 import { clearState, initialState, loadState, saveState } from '@/lib/storage';
 import type { AgentAction, AgentMessage, Application, AppState, Profile, Roadmap, TimelineEvent, UserProject, WeeklyPlan } from '@/types';
 
-type Action =
+export type Action =
   | { type: 'profile/set'; profile: Profile }
   | { type: 'profile/update'; patch: Partial<Profile> }
   | { type: 'career/select'; id: string; roadmap: Roadmap }
@@ -24,7 +24,7 @@ const event = (title: string, detail: string, kind: TimelineEvent['kind']): Time
   id: uid('event'), title, detail, kind, createdAt: today(),
 });
 
-function reducer(state: AppState, action: Action): AppState {
+export function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'profile/set':
       return {
@@ -125,7 +125,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, loadState);
+  const [state, dispatch] = useReducer(appReducer, undefined, loadState);
 
   useEffect(() => { saveState(state); }, [state]);
 

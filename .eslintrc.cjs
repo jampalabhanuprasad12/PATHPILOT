@@ -10,7 +10,7 @@ module.exports = {
     'plugin:react-hooks/recommended',
     'plugin:jsx-a11y/recommended',
   ],
-  ignorePatterns: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', 'api/**', '*.config.*', '.eslintrc.cjs'],
+  ignorePatterns: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', '*.config.*', '.eslintrc.cjs'],
   rules: {
     '@typescript-eslint/no-explicit-any': 'error',
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
@@ -18,5 +18,6 @@ module.exports = {
   },
   overrides: [
     { files: ['tests/**/*.{ts,tsx}', 'src/test/**/*.{ts,tsx}'], env: { node: true } },
+    { files: ['api/**/*.ts'], env: { node: true } },
   ],
 };

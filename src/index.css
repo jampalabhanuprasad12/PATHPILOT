@@ -13,6 +13,10 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -57,7 +61,7 @@ body::after {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-electric-500 text-white hover:bg-electric-400 hover:shadow-glow active:translate-y-px;
+    @apply btn bg-electric-500 text-white hover:bg-electric-450 hover:shadow-glow active:translate-y-px;
   }
   .btn-secondary {
     @apply btn border border-white/15 bg-white/[0.04] text-slate-100 hover:border-white/30 hover:bg-white/[0.08] active:translate-y-px;

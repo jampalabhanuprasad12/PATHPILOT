@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, BookOpen, CalendarDays, Clock3, ExternalLink, Filter, Sparkles, Target } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { RESOURCES, RESOURCE_MAP } from '@/data/resources';
@@ -13,11 +14,13 @@ import { Badge, Button, Card, EmptyState, ProgressBar, SectionHeading } from '@/
 export default function Learn() {
   const { state, dispatch } = useApp();
   const { notify } = useToast();
+  const reduce = useReducedMotion();
   const profile = state.profile;
   const career = careerById(profile?.targetCareerId ?? null);
 
   const gaps = useMemo(() => profile && career ? skillGaps(profile, state.roadmap, state.progress, career) : [], [profile, career, state.roadmap, state.progress]);
-  const skillData = useMemo(() => profile && career ? skillProgress(profile, state.roadmap, state.progress, career).map((s) => ({ name: s.name.length > 14 ? `${s.name.slice(0, 12)}…` : s.name, level: s.level * 25 })) : [], [profile, career, state.roadmap, state.progress]);
+  const skills = useMemo(() => profile && career ? skillProgress(profile, state.roadmap, state.progress, career) : [], [profile, career, state.roadmap, state.progress]);
+  const skillData = useMemo(() => skills.map((s) => ({ name: s.name.length > 14 ? `${s.name.slice(0, 12)}…` : s.name, level: s.level * 25 })), [skills]);
 
   if (!profile?.onboarded || !career) {
     return <EmptyState title="Your learning plan needs a goal" description="Pick a career direction and PathPilot will turn your skill gaps into a focused plan." action={<Button onClick={() => navigate('discover')}>Discover careers <ArrowRight size={16} /></Button>} />;
@@ -43,17 +46,20 @@ export default function Learn() {
       <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
         <Card>
           <SectionHeading kicker="Skill-gap analysis" title="Where to focus" description="Levels come from your profile and completed roadmap work — not from a test." />
-          <div className="h-64 w-full" role="img" aria-label="Bar chart of current skill levels for your target career">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={skillData} margin={{ top: 5, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,220,.12)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#8f9ab5', fontSize: 10 }} axisLine={false} tickLine={false} interval={0} />
-                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={{ fill: '#8f9ab5', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: 'rgba(91,140,255,.08)' }} contentStyle={{ background: '#111830', border: '1px solid rgba(255,255,255,.1)', borderRadius: 12, color: '#eef2ff', fontSize: 12 }} formatter={(v) => [`${v}%`, 'Current level']} />
-                <Bar dataKey="level" fill="#5B8CFF" radius={[6, 6, 0, 0]} animationDuration={700} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <figure>
+            <div className="h-64 w-full" role="img" aria-label="Bar chart of current skill levels for your target career">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={skillData} margin={{ top: 5, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,220,.12)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: '#8f9ab5', fontSize: 10 }} axisLine={false} tickLine={false} interval={0} />
+                  <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={{ fill: '#8f9ab5', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip cursor={{ fill: 'rgba(91,140,255,.08)' }} contentStyle={{ background: '#111830', border: '1px solid rgba(255,255,255,.1)', borderRadius: 12, color: '#eef2ff', fontSize: 12 }} formatter={(v) => [`${v}%`, 'Current level']} />
+                  <Bar dataKey="level" fill="#5B8CFF" radius={[6, 6, 0, 0]} animationDuration={reduce ? 0 : 700} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <figcaption className="sr-only">Current skill levels for {career.title}: {skills.map((skill) => `${skill.name} ${skill.level * 25} percent`).join(', ')}.</figcaption>
+          </figure>
           <div className="mt-4 flex flex-wrap gap-2">{gaps.slice(0, 6).map((g) => <Badge key={g.id} tone="amber">{g.name}</Badge>)}</div>
         </Card>
 

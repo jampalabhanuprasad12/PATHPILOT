@@ -68,4 +68,13 @@ describe('live AI client', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(message.source).toBe('engine');
   });
+
+  it('falls back with a clear label when live output violates the schema', async () => {
+    mockFetch({ ok: true, body: { text: '', suggestions: [{ label: '', detail: '', kind: 'not-a-kind' }] } });
+
+    const message = await askAgent(request, state, true);
+
+    expect(message.source).toBe('engine');
+    expect(message.text).toContain('on-device PathPilot engine');
+  });
 });

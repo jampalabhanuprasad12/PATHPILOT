@@ -8,6 +8,18 @@ The app is a **real, working product**: onboarding, career discovery, an adaptiv
 
 ---
 
+## Screens
+
+| Landing | Dashboard |
+| --- | --- |
+| <img src="docs/screenshots/landing-hero.png" alt="PathPilot landing page: Your Future Doesn't Need Guesswork" width="640" /> | <img src="docs/screenshots/dashboard.png" alt="PathPilot demo dashboard for Arjun with readiness, streak and next action" width="640" /> |
+
+| Adaptive roadmap | Mobile |
+| --- | --- |
+| <img src="docs/screenshots/roadmap.png" alt="Python Developer roadmap with staged milestones and progress" width="640" /> | <img src="docs/screenshots/landing-mobile.png" alt="PathPilot landing page on a phone" width="240" /> |
+
+---
+
 ## Demo in 60 seconds
 
 1. `npm install && npm run dev`
@@ -60,7 +72,7 @@ Supporting assets: dark-first premium UI, glass panels, responsive navigation, r
 
 ## Quick start
 
-Requirements: Node.js 18.17+ and npm.
+Requirements: Node.js 22.12+ and npm.
 
 ```bash
 npm install
@@ -140,7 +152,8 @@ Manual checks and automated coverage are listed in [`docs/TESTING.md`](docs/TEST
 - No API key is ever bundled. Gemini calls run server-side with a 15-second timeout and a validated JSON response schema.
 - Request bodies are Zod-validated; the prompt treats user text as untrusted data.
 - Best-effort in-memory rate limiting per IP on the serverless endpoint.
-- Strict-ish CSP, `X-Content-Type-Options`, `X-Frame-Options: DENY`, HSTS, Referrer-Policy and Permissions-Policy in `vercel.json`.
+- Strict CSP, `X-Content-Type-Options`, `X-Frame-Options: DENY`, HSTS, Referrer-Policy and Permissions-Policy in `vercel.json`.
+- Request bodies are capped at 16 KB; responses are `no-store`. `npm audit` reports **0 vulnerabilities**.
 - External links are accepted only after an `http(s)` check; unsafe schemes are rejected.
 - Text inputs are length-capped and control characters are stripped before use.
 - Local state is schema-validated on read; corrupt or tampered data falls back to a clean state.
@@ -165,13 +178,13 @@ Supabase is optional. To enable the cloud path, create a project, run the migrat
 ## Testing
 
 ```bash
-npm test             # 34 unit/component tests across engine, storage, security, AI, UI, workflows
+npm test             # 79 unit/component/API tests
 npm run test:coverage
-npm run test:e2e     # Playwright: demo journey, onboarding, opportunity dialog,
-                     # reduced-motion fallback, mobile navigation
+npm run test:e2e     # 16 Playwright tests: demo journey, onboarding, opportunity dialog,
+                     # reduced-motion fallback, mobile navigation, axe WCAG audit
 ```
 
-The suite covers recommendation explanations, stage unlocking, readiness changes, weekly plans, opportunity labelling, prompt-injection-safe agent replies, corrupt storage, unsafe URLs, accessible dialogs/progress, onboarding persistence, demo dashboard and milestone updates.
+Current measured coverage: **76.2% statements / 82.5% lines**. The suite covers recommendation explanations, stage unlocking, readiness changes, weekly plans, opportunity labelling, prompt-injection-safe agent replies, corrupt storage, unsafe URLs, reducer transitions, accessible dialogs/progress, onboarding persistence, demo dashboard, milestone updates, the serverless 405/400/413/503/429 paths, and an automated WCAG A/AA audit on landing + dashboard.
 
 ---
 
@@ -192,7 +205,8 @@ The suite covers recommendation explanations, stage unlocking, readiness changes
 - [`docs/SECURITY.md`](docs/SECURITY.md) — threat model and controls
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Vercel + Supabase rollout and smoke tests
 - [`docs/TESTING.md`](docs/TESTING.md) — automated and manual quality gates
-- [`docs/DEMO.md`](docs/DEMO.md) — judge/demo script
+- [`docs/DEMO.md`](docs/DEMO.md) - judge/demo script
+- [`docs/AUDIT.md`](docs/AUDIT.md) - production audit: scores, evidence, residual risks
 - [`supabase/README.md`](supabase/README.md) — schema, Auth, RLS and cloud-sync path
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution workflow
 
